@@ -43,16 +43,17 @@ export async function createPartAction(formData: FormData) {
   const aircraftId = String(formData.get("aircraftId") ?? "");
   const pn = String(formData.get("pn") ?? "").trim();
   const taskKind = String(formData.get("taskKind") ?? "OE");
-  const taskRef = String(formData.get("taskRef") ?? "").trim();
+  const protocole = taskKind === "PROTOCOLE";
+  const taskRef = protocole ? "" : String(formData.get("taskRef") ?? "").trim();
   const designation = String(formData.get("designation") ?? "").trim();
   const quantity = Number(formData.get("quantity") ?? 0);
   if (
     !aircraftId ||
     !pn ||
-    !taskRef ||
     !designation ||
     !quantity ||
-    !["OE", "CURA", "TS"].includes(taskKind)
+    !["OE", "CURA", "TS", "PROTOCOLE"].includes(taskKind) ||
+    (!protocole && !taskRef)
   ) {
     redirect(`/aeronefs/${aircraftId}/pieces?e=1`);
   }
@@ -61,7 +62,7 @@ export async function createPartAction(formData: FormData) {
       aircraftId,
       createdById: user.id,
       pn,
-      taskKind: taskKind as "OE" | "CURA" | "TS",
+      taskKind: taskKind as "OE" | "CURA" | "TS" | "PROTOCOLE",
       taskRef,
       designation,
       quantity,

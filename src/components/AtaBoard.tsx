@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { claimAtaAction, releaseAtaAction } from "@/app/actions/ops";
+import { StatLine } from "@/components/StatLine";
 import { cn } from "@/lib/utils";
 
 type Person = { userId: string; trigramme: string };
@@ -72,8 +73,12 @@ export function AtaBoard({
     void releaseAtaAction(data);
   }
 
+  const doneCount = rows.filter((row) => row.done).length;
+
   return (
-    <ul className="grid grid-cols-5 gap-2">
+    <div className="space-y-3">
+      <StatLine label="Protocole terminé" done={doneCount} total={rows.length} tone="amber" />
+      <ul className="grid grid-cols-5 gap-2">
       {rows.map((row) => (
         <li
           key={row.ata}
@@ -109,7 +114,7 @@ export function AtaBoard({
               </button>
             ))}
           </span>
-          {!row.done && (
+          {!row.done && row.people.length === 0 && (
             <select
               aria-label={`Affecter ${row.label}`}
               className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs"
@@ -132,5 +137,6 @@ export function AtaBoard({
         </li>
       ))}
     </ul>
+    </div>
   );
 }

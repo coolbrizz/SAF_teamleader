@@ -1,0 +1,1 @@
+ALTER TABLE `PartRequest` MODIFY `taskKind` ENUM('TACHE', 'OE', 'CURA', 'TS', 'PROTOCOLE') NOT NULL DEFAULT 'OE';

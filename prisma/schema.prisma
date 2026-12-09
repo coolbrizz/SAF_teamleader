@@ -25,6 +25,7 @@ enum PartTaskKind {
   OE
   CURA
   TS
+  PROTOCOLE
 }
 
 model User {

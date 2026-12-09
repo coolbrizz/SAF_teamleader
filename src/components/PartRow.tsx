@@ -10,6 +10,7 @@ const kindLabel: Record<string, string> = {
   OE: "OE",
   CURA: "CURA",
   TS: "TS",
+  PROTOCOLE: "Protocole",
 };
 
 function persistReceivedQty(id: string, receivedQty: number) {
@@ -25,8 +26,10 @@ function persistReceivedQty(id: string, receivedQty: number) {
 export function PartRow({
   chef,
   part,
+  onReceived,
 }: {
   chef: boolean;
+  onReceived?: (id: string, qty: number) => void;
   part: {
     id: string;
     pn: string;
@@ -52,6 +55,7 @@ export function PartRow({
     const qty = Math.max(0, Math.min(part.quantity, Math.floor(next) || 0));
     setGot(qty);
     persistReceivedQty(part.id, qty);
+    onReceived?.(part.id, qty);
   }
 
   return (
@@ -88,7 +92,8 @@ export function PartRow({
               tone === "full" ? "text-white/85" : tone === "plain" ? "text-muted-foreground" : "text-[#0B1220]/80",
             )}
           >
-            {kindLabel[part.taskKind] ?? part.taskKind} {part.taskRef} · Commandé par{" "}
+            {kindLabel[part.taskKind] ?? part.taskKind}
+            {part.taskRef ? ` ${part.taskRef}` : ""} · Commandé par{" "}
             {part.createdBy.trigramme}
             {!chef && (ordered ? ` · DA ${saved}` : " · non commandée")}
           </p>
@@ -164,6 +169,7 @@ export function PartRow({
                     );
                     setGot(next);
                     persistReceivedQty(part.id, next);
+                    onReceived?.(part.id, next);
                   }}
                   className={cn(
                     "h-8 min-h-8 w-16 py-0 text-sm",

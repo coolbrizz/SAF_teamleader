@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guards";
 import { isChef } from "@/lib/auth";
 import { aircraftAccess } from "@/lib/access";
-import { TASK_KINDS } from "@/lib/ata";
+import { ReferenceFields } from "@/components/ReferenceFields";
 import { createPartAction } from "@/app/actions/ops";
-import { PartRow } from "@/components/PartRow";
-import { Btn, GhostLink, Input, Label, Select } from "@/components/fields";
+import { PartsLive } from "@/components/PartsLive";
+import { Btn, GhostLink, Input, Label } from "@/components/fields";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function PartsPage({
@@ -37,7 +36,7 @@ export default async function PartsPage({
     }),
     prisma.partRequest.findMany({
       where: { aircraftId: id },
-      select: { daNumber: true },
+      select: { id: true, daNumber: true, receivedQty: true, quantity: true },
     }),
   ]);
 
@@ -54,14 +53,6 @@ export default async function PartsPage({
     };
     parts.sort((a, b) => rank(a) - rank(b));
   }
-
-  const listHref = (next: { etat?: string; da?: string }) => {
-    const p = new URLSearchParams();
-    if (next.etat) p.set("etat", next.etat);
-    if (next.da) p.set("da", next.da);
-    const s = p.toString();
-    return `/aeronefs/${id}/pieces${s ? `?${s}` : ""}`;
-  };
 
   return (
     <div className="space-y-5">
@@ -88,16 +79,7 @@ export default async function PartsPage({
             </div>
             <div>
               <Label>Référence</Label>
-              <div className="flex gap-2">
-                <Select name="taskKind" defaultValue="OE" className="max-w-32">
-                  {TASK_KINDS.map((k) => (
-                    <option key={k.value} value={k.value}>
-                      {k.label}
-                    </option>
-                  ))}
-                </Select>
-                <Input name="taskRef" placeholder="N° OE / CURA / TS" required />
-              </div>
+              <ReferenceFields />
             </div>
             <div>
               <Label>Dénomination</Label>
@@ -115,63 +97,29 @@ export default async function PartsPage({
 
       <Card>
         <CardContent>
-          <div className="mb-4 flex flex-wrap items-end gap-2">
-            {(
-              [
-                ["recue", "Reçues", "bg-emerald-600 text-white"],
-                ["commande", "Commandées", "bg-[#F5C518] text-[#0B1220]"],
-                ["non", "Non commandées", "bg-card text-foreground"],
-              ] as const
-            ).map(([key, label, on]) => (
-              <Link
-                key={key}
-                href={listHref({ etat: etat === key ? "" : key, da })}
-                className={`inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold ring-1 ring-border ${etat === key ? on : "bg-background text-foreground"}`}
-              >
-                {label}
-              </Link>
-            ))}
-            <form method="get" className="flex items-end gap-2">
-              {etat ? <input type="hidden" name="etat" value={etat} /> : null}
-              <div>
-                <Label>DA</Label>
-                <Select name="da" defaultValue={da}>
-                  <option value="">Toutes</option>
-                  {das.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <Btn type="submit" className="border border-border bg-card text-foreground">
-                Voir
-              </Btn>
-            </form>
-          </div>
-
-          <ul className="space-y-2">
-            {parts.map((p) => (
-              <PartRow
-                key={p.id}
-                chef={chef}
-                part={{
-                  id: p.id,
-                  pn: p.pn,
-                  taskKind: p.taskKind,
-                  taskRef: p.taskRef,
-                  quantity: p.quantity,
-                  designation: p.designation,
-                  daNumber: p.daNumber,
-                  receivedQty: p.receivedQty,
-                  createdBy: { trigramme: p.createdBy.trigramme },
-                }}
-              />
-            ))}
-            {parts.length === 0 && (
-              <li className="text-muted-foreground">Aucune pièce.</li>
-            )}
-          </ul>
+          <PartsLive
+            chef={chef}
+            stock={daRows.map((p) => ({
+              id: p.id,
+              receivedQty: p.receivedQty,
+              quantity: p.quantity,
+            }))}
+            parts={parts.map((p) => ({
+              id: p.id,
+              pn: p.pn,
+              taskKind: p.taskKind,
+              taskRef: p.taskRef,
+              quantity: p.quantity,
+              designation: p.designation,
+              daNumber: p.daNumber,
+              receivedQty: p.receivedQty,
+              createdBy: { trigramme: p.createdBy.trigramme },
+            }))}
+            aircraftId={id}
+            etat={etat}
+            da={da}
+            das={das}
+          />
         </CardContent>
       </Card>
     </div>

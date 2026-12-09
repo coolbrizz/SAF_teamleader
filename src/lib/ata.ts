@@ -24,4 +24,5 @@ export const TASK_KINDS = [
   { value: "OE", label: "OE" },
   { value: "CURA", label: "CURA" },
   { value: "TS", label: "TS" },
+  { value: "PROTOCOLE", label: "Protocole" },
 ] as const;
